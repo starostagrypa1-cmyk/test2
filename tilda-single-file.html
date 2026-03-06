@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Пивной архив</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #0b1220;
+  --surface: #111a2f;
+  --surface-soft: #192544;
+  --text: #e9f0ff;
+  --muted: #a8b6d8;
+  --brand: #f59e0b;
+  --brand-soft: #fbbf24;
+  --ok: #22c55e;
+  --danger: #ef4444;
+  --radius: 16px;
+  --shadow: 0 10px 35px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: radial-gradient(1200px 700px at 20% -10%, #223560 0%, var(--bg) 60%);
+  color: var(--text);
+}
+
+.app {
+  width: min(1200px, 100% - 32px);
+  margin: 28px auto 42px;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+h1 { margin: 0 0 8px; font-size: clamp(2rem, 4vw, 3rem); }
+h2 { margin: 0; }
+.eyebrow { color: var(--brand-soft); margin: 0 0 6px; font-weight: 700; }
+.subtitle { margin: 0; color: var(--muted); }
+
+.card-surface,
+.catalog article,
+.modal-content {
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr);
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 18px;
+}
+
+label { display: flex; flex-direction: column; gap: 6px; font-size: .86rem; color: var(--muted); }
+input, select, textarea, button {
+  font: inherit;
+}
+input, select, textarea {
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(14,20,38,.85);
+  color: var(--text);
+  padding: 10px;
+}
+
+.btn {
+  border: 1px solid rgba(255,255,255,.2);
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.btn-primary {
+  border: none;
+  background: linear-gradient(180deg, var(--brand-soft), var(--brand));
+  color: #1a1307;
+  font-weight: 700;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 12px 0;
+}
+#resultCount { color: var(--muted); margin: 0; }
+
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.catalog article {
+  padding: 14px;
+  display: grid;
+  gap: 9px;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.card-id { color: var(--muted); font-size: .85rem; }
+.badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: .75rem;
+  background: rgba(34,197,94,.18);
+  border: 1px solid rgba(34,197,94,.7);
+  color: #bbf7d0;
+}
+.badge-no {
+  background: rgba(239,68,68,.14);
+  border-color: rgba(239,68,68,.6);
+  color: #fecaca;
+}
+.card-title { margin: 0; font-size: 1.1rem; }
+.meta { color: var(--muted); font-size: .9rem; }
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(245,158,11,.16);
+  border: 1px solid rgba(245,158,11,.45);
+  border-radius: 8px;
+  width: fit-content;
+  padding: 4px 8px;
+}
+
+.modal {
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: min(720px, 100% - 24px);
+}
+.modal::backdrop { background: rgba(0,0,0,.64); }
+.modal-content { padding: 18px; }
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+}
+.icon-btn {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.modal-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+}
+.detail-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.15);
+}
+.props {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.props p {
+  margin: 0;
+  background: rgba(255,255,255,.03);
+  border-radius: 8px;
+  padding: 8px;
+}
+.props b { display: block; color: var(--muted); font-size: .8rem; margin-bottom: 3px; }
+.hint { color: var(--muted); font-size: .9rem; }
+.actions { display: flex; gap: 8px; margin: 10px 0; }
+.manual-form { display: grid; gap: 10px; margin-top: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.hidden { display: none; }
+.import-result {
+  font-size: .93rem;
+  border-left: 3px solid var(--brand);
+  padding-left: 10px;
+  margin: 10px 0;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .controls { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .app { width: min(1200px, 100% - 18px); margin-top: 16px; }
+  .controls { grid-template-columns: 1fr; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Коллекция дегустаций</p>
+        <h1>Пивной архив</h1>
+        <p class="subtitle">Каталог обзоров с быстрым поиском, фильтрами и рейтингом.</p>
+      </div>
+      <button id="openImport" class="btn btn-primary">Импорт с WineStyle</button>
+    </header>
+
+    <section class="controls card-surface">
+      <label class="search-wrap">
+        <span>Поиск</span>
+        <input id="searchInput" type="search" placeholder="Название, стиль, производитель..." />
+      </label>
+
+      <label>
+        <span>Категория</span>
+        <select id="categoryFilter"><option value="">Все</option></select>
+      </label>
+
+      <label>
+        <span>Страна</span>
+        <select id="countryFilter"><option value="">Все</option></select>
+      </label>
+
+      <label>
+        <span>Только «Еще буду брать»</span>
+        <select id="rebuyFilter">
+          <option value="">Все</option>
+          <option value="yes">Да</option>
+          <option value="no">Нет</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Сортировка</span>
+        <select id="sortSelect">
+          <option value="rating-desc">Оценка (по убыванию)</option>
+          <option value="rating-asc">Оценка (по возрастанию)</option>
+          <option value="name-asc">Название (А-Я)</option>
+          <option value="abv-desc">Градусы (по убыванию)</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Каталог</h2>
+        <p id="resultCount"></p>
+      </div>
+      <div id="catalog" class="catalog"></div>
+    </section>
+  </div>
+
+  <dialog id="detailModal" class="modal">
+    <article id="modalContent" class="modal-content"></article>
+  </dialog>
+
+  <dialog id="importModal" class="modal">
+    <article class="modal-content import-content">
+      <div class="modal-top">
+        <h3>Импорт из WineStyle (опционально)</h3>
+        <button class="icon-btn" data-close-import>&times;</button>
+      </div>
+
+      <p class="hint">
+        Безопасный вариант: используйте внешний endpoint, который обращается к WineStyle на сервере.
+        Клиент не скрапит сайт напрямую.
+      </p>
+
+      <label>
+        <span>Название пива или URL WineStyle</span>
+        <input id="importQuery" type="text" placeholder="Напр. Gulden Draak или https://www.wine-style.ru/..." />
+      </label>
+
+      <label>
+        <span>URL внешнего endpoint (необязательно)</span>
+        <input id="endpointInput" type="url" placeholder="https://your-domain/api/winestyle-beer" />
+      </label>
+
+      <div class="actions">
+        <button id="runImport" class="btn btn-primary">Импортировать</button>
+        <button id="manualToggle" class="btn">Заполнить вручную</button>
+      </div>
+
+      <div id="importResult" class="import-result"></div>
+
+      <form id="manualForm" class="manual-form hidden">
+        <h4>Ручное заполнение</h4>
+        <div class="grid-2">
+          <label><span>Название</span><input name="name" required /></label>
+          <label><span>Категория</span><input name="category" /></label>
+          <label><span>Стиль</span><input name="style" /></label>
+          <label><span>Градусы</span><input name="abv" type="number" step="0.1" /></label>
+          <label><span>Производитель</span><input name="producer" /></label>
+          <label><span>Страна</span><input name="country" /></label>
+          <label><span>OG</span><input name="og" type="number" step="0.001" /></label>
+          <label><span>IBU</span><input name="ibu" type="number" /></label>
+          <label><span>Оценка (1–10)</span><input name="rating" type="number" min="1" max="10" step="0.1" /></label>
+          <label>
+            <span>Еще буду брать</span>
+            <select name="rebuy"><option value="Да">Да</option><option value="Нет">Нет</option></select>
+          </label>
+        </div>
+        <label><span>Впечатление</span><textarea name="impression" rows="3"></textarea></label>
+        <label><span>Описание</span><textarea name="description" rows="3"></textarea></label>
+        <label><span>URL изображения</span><input name="image" type="url" /></label>
+        <label><span>Источник</span><input name="sourceUrl" type="url" /></label>
+        <button class="btn btn-primary" type="submit">Добавить в каталог</button>
+      </form>
+    </article>
+  </dialog>
+
+  <script>
+const beers = [
+  {
+    id: 1,
+    name: "Gulden Draak",
+    category: "Эль",
+    style: "Belgian Strong Dark Ale",
+    abv: 10.5,
+    og: 1.085,
+    ibu: 30,
+    producer: "Brouwerij Van Steenberge",
+    country: "Бельгия",
+    impression: "Насыщенный карамельно-сливовый профиль, согревает.",
+    rating: 9.2,
+    rebuy: "Да",
+    description: "Классический крепкий бельгийский эль с пряным послевкусием.",
+    image: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=800&q=80",
+    sourceUrl: ""
+  },
+  {
+    id: 2,
+    name: "Punk IPA",
+    category: "Эль",
+    style: "American IPA",
+    abv: 5.4,
+    og: 1.056,
+    ibu: 45,
+    producer: "BrewDog",
+    country: "Шотландия",
+    impression: "Цитрус и хвоя, свежий и сухой финиш.",
+    rating: 8.4,
+    rebuy: "Да",
+    description: "Яркая IPA на каждый день.",
+    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80",
+    sourceUrl: ""
+  },
+  {
+    id: 3,
+    name: "Guinness Draught",
+    category: "Стаут",
+    style: "Irish Dry Stout",
+    abv: 4.2,
+    og: 1.044,
+    ibu: 35,
+    producer: "Guinness",
+    country: "Ирландия",
+    impression: "Кофе, шоколад, мягкая кремовая текстура.",
+    rating: 8.8,
+    rebuy: "Да",
+    description: "Легендарный сухой стаут с азотной подачей.",
+    image: "https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=800&q=80",
+    sourceUrl: ""
+  },
+  {
+    id: 4,
+    name: "Paulaner Hefe-Weißbier",
+    category: "Пшеничное",
+    style: "Hefeweizen",
+    abv: 5.5,
+    og: 1.048,
+    ibu: 14,
+    producer: "Paulaner",
+    country: "Германия",
+    impression: "Банан и гвоздика, освежающий профиль.",
+    rating: 7.9,
+    rebuy: "Нет",
+    description: "Классика баварского нефильтрованного пшеничного.",
+    image: "https://images.unsplash.com/photo-1575367439058-6096bb9cf5e2?auto=format&fit=crop&w=800&q=80",
+    sourceUrl: ""
+  }
+];
+
+const state = {
+  search: "",
+  category: "",
+  country: "",
+  rebuy: "",
+  sort: "rating-desc"
+};
+
+const els = {
+  catalog: document.getElementById("catalog"),
+  resultCount: document.getElementById("resultCount"),
+  searchInput: document.getElementById("searchInput"),
+  categoryFilter: document.getElementById("categoryFilter"),
+  countryFilter: document.getElementById("countryFilter"),
+  rebuyFilter: document.getElementById("rebuyFilter"),
+  sortSelect: document.getElementById("sortSelect"),
+  detailModal: document.getElementById("detailModal"),
+  modalContent: document.getElementById("modalContent"),
+  importModal: document.getElementById("importModal"),
+  importQuery: document.getElementById("importQuery"),
+  endpointInput: document.getElementById("endpointInput"),
+  importResult: document.getElementById("importResult"),
+  runImport: document.getElementById("runImport"),
+  openImport: document.getElementById("openImport"),
+  manualToggle: document.getElementById("manualToggle"),
+  manualForm: document.getElementById("manualForm")
+};
+
+function uniqBy(field) {
+  return [...new Set(beers.map((b) => b[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru"));
+}
+
+function populateFilters() {
+  uniqBy("category").forEach((value) => {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = value;
+    els.categoryFilter.appendChild(opt);
+  });
+
+  uniqBy("country").forEach((value) => {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = value;
+    els.countryFilter.appendChild(opt);
+  });
+}
+
+function applyFilters() {
+  let data = beers.filter((beer) => {
+    const q = state.search.trim().toLowerCase();
+    const searchMatch = !q || [beer.name, beer.style, beer.producer, beer.country].join(" ").toLowerCase().includes(q);
+    const categoryMatch = !state.category || beer.category === state.category;
+    const countryMatch = !state.country || beer.country === state.country;
+    const rebuyMatch = !state.rebuy || (state.rebuy === "yes" ? beer.rebuy === "Да" : beer.rebuy === "Нет");
+    return searchMatch && categoryMatch && countryMatch && rebuyMatch;
+  });
+
+  const sorters = {
+    "rating-desc": (a, b) => b.rating - a.rating,
+    "rating-asc": (a, b) => a.rating - b.rating,
+    "name-asc": (a, b) => a.name.localeCompare(b.name, "ru"),
+    "abv-desc": (a, b) => b.abv - a.abv
+  };
+
+  data.sort(sorters[state.sort]);
+  return data;
+}
+
+function renderCards(data) {
+  els.catalog.innerHTML = "";
+  els.resultCount.textContent = `Найдено: ${data.length}`;
+
+  data.forEach((beer) => {
+    const card = document.createElement("article");
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-id">№ ${beer.id}</span>
+        <span class="badge ${beer.rebuy === "Да" ? "" : "badge-no"}">${beer.rebuy === "Да" ? "Еще буду брать" : "Не зайдет повторно"}</span>
+      </div>
+      <h3 class="card-title">${beer.name}</h3>
+      <p class="meta">${beer.category} · ${beer.style}</p>
+      <p class="meta">${beer.producer}, ${beer.country}</p>
+      <p class="rating">★ ${beer.rating.toFixed(1)} / 10</p>
+      <button class="btn">Подробнее</button>
+    `;
+
+    card.querySelector("button").addEventListener("click", () => openDetails(beer));
+    els.catalog.appendChild(card);
+  });
+}
+
+function openDetails(beer) {
+  els.modalContent.innerHTML = `
+    <div class="modal-top">
+      <div>
+        <h3>${beer.name}</h3>
+        <p class="meta">№ ${beer.id} · ${beer.category} · ${beer.style}</p>
+      </div>
+      <button class="icon-btn" data-close>&times;</button>
+    </div>
+
+    <div class="modal-grid">
+      <img class="detail-img" src="${beer.image || "https://placehold.co/640x800?text=Beer"}" alt="${beer.name}" />
+      <div>
+        <p class="rating">★ ${beer.rating.toFixed(1)} / 10</p>
+        <p class="badge ${beer.rebuy === "Да" ? "" : "badge-no"}">${beer.rebuy === "Да" ? "Еще буду брать" : "Не зайдет повторно"}</p>
+        <div class="props">
+          <p><b>Градусы</b>${beer.abv}%</p>
+          <p><b>OG</b>${beer.og ?? "—"}</p>
+          <p><b>IBU</b>${beer.ibu ?? "—"}</p>
+          <p><b>Производитель</b>${beer.producer}</p>
+          <p><b>Страна</b>${beer.country}</p>
+          <p><b>Источник</b>${beer.sourceUrl ? `<a href="${beer.sourceUrl}" target="_blank" rel="noopener">Ссылка</a>` : "Ручной ввод"}</p>
+        </div>
+      </div>
+    </div>
+
+    <h4>Впечатление</h4>
+    <p>${beer.impression || "—"}</p>
+    <h4>Описание</h4>
+    <p>${beer.description || "—"}</p>
+  `;
+
+  els.modalContent.querySelector("[data-close]").addEventListener("click", () => els.detailModal.close());
+  els.detailModal.showModal();
+}
+
+function rerender() {
+  renderCards(applyFilters());
+}
+
+els.searchInput.addEventListener("input", (e) => {
+  state.search = e.target.value;
+  rerender();
+});
+els.categoryFilter.addEventListener("change", (e) => {
+  state.category = e.target.value;
+  rerender();
+});
+els.countryFilter.addEventListener("change", (e) => {
+  state.country = e.target.value;
+  rerender();
+});
+els.rebuyFilter.addEventListener("change", (e) => {
+  state.rebuy = e.target.value;
+  rerender();
+});
+els.sortSelect.addEventListener("change", (e) => {
+  state.sort = e.target.value;
+  rerender();
+});
+
+els.openImport.addEventListener("click", () => els.importModal.showModal());
+document.querySelector("[data-close-import]").addEventListener("click", () => els.importModal.close());
+els.manualToggle.addEventListener("click", () => els.manualForm.classList.toggle("hidden"));
+
+els.runImport.addEventListener("click", async () => {
+  const query = els.importQuery.value.trim();
+  const endpoint = els.endpointInput.value.trim();
+
+  if (!query) {
+    els.importResult.textContent = "Введите название пива или WineStyle URL.";
+    return;
+  }
+
+  if (!endpoint) {
+    els.importResult.innerHTML = "Endpoint не задан. Используйте кнопку «Заполнить вручную» как fallback.";
+    return;
+  }
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query })
+    });
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    const next = {
+      id: beers.length + 1,
+      name: data.name || query,
+      category: data.category || "Импорт",
+      style: data.style || "—",
+      abv: Number(data.abv) || 0,
+      og: data.og ? Number(data.og) : null,
+      ibu: data.ibu ? Number(data.ibu) : null,
+      producer: data.producer || "—",
+      country: data.country || "—",
+      impression: data.impression || "Добавлено через импорт WineStyle.",
+      rating: Number(data.rating) || 7,
+      rebuy: data.rebuy === "Нет" ? "Нет" : "Да",
+      description: data.description || "",
+      image: data.image || "",
+      sourceUrl: data.sourceUrl || ""
+    };
+
+    beers.push(next);
+    if (![...els.categoryFilter.options].find((o) => o.value === next.category)) {
+      const opt = document.createElement("option");
+      opt.value = next.category;
+      opt.textContent = next.category;
+      els.categoryFilter.appendChild(opt);
+    }
+    if (![...els.countryFilter.options].find((o) => o.value === next.country)) {
+      const opt = document.createElement("option");
+      opt.value = next.country;
+      opt.textContent = next.country;
+      els.countryFilter.appendChild(opt);
+    }
+
+    els.importResult.innerHTML = `Импортировано: <b>${next.name}</b>. Источник: ${next.sourceUrl ? `<a href="${next.sourceUrl}" target="_blank" rel="noopener">ссылка</a>` : "не указан"}.`;
+    rerender();
+  } catch (error) {
+    els.importResult.textContent = `Не удалось импортировать: ${error.message}. Используйте ручной fallback.`;
+  }
+});
+
+els.manualForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.currentTarget);
+  const next = {
+    id: beers.length + 1,
+    name: fd.get("name") || "Без названия",
+    category: fd.get("category") || "Ручной импорт",
+    style: fd.get("style") || "—",
+    abv: Number(fd.get("abv")) || 0,
+    og: fd.get("og") ? Number(fd.get("og")) : null,
+    ibu: fd.get("ibu") ? Number(fd.get("ibu")) : null,
+    producer: fd.get("producer") || "—",
+    country: fd.get("country") || "—",
+    impression: fd.get("impression") || "",
+    rating: Number(fd.get("rating")) || 7,
+    rebuy: fd.get("rebuy") || "Да",
+    description: fd.get("description") || "",
+    image: fd.get("image") || "",
+    sourceUrl: fd.get("sourceUrl") || ""
+  };
+
+  beers.push(next);
+  els.importResult.textContent = `Добавлено вручную: ${next.name}`;
+  e.currentTarget.reset();
+  rerender();
+});
+
+populateFilters();
+rerender();
+
+</script>
+</body>
+</html>

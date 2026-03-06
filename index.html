@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Пивной архив</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Коллекция дегустаций</p>
+        <h1>Пивной архив</h1>
+        <p class="subtitle">Каталог обзоров с быстрым поиском, фильтрами и рейтингом.</p>
+      </div>
+      <button id="openImport" class="btn btn-primary">Импорт с WineStyle</button>
+    </header>
+
+    <section class="controls card-surface">
+      <label class="search-wrap">
+        <span>Поиск</span>
+        <input id="searchInput" type="search" placeholder="Название, стиль, производитель..." />
+      </label>
+
+      <label>
+        <span>Категория</span>
+        <select id="categoryFilter"><option value="">Все</option></select>
+      </label>
+
+      <label>
+        <span>Страна</span>
+        <select id="countryFilter"><option value="">Все</option></select>
+      </label>
+
+      <label>
+        <span>Только «Еще буду брать»</span>
+        <select id="rebuyFilter">
+          <option value="">Все</option>
+          <option value="yes">Да</option>
+          <option value="no">Нет</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Сортировка</span>
+        <select id="sortSelect">
+          <option value="rating-desc">Оценка (по убыванию)</option>
+          <option value="rating-asc">Оценка (по возрастанию)</option>
+          <option value="name-asc">Название (А-Я)</option>
+          <option value="abv-desc">Градусы (по убыванию)</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Каталог</h2>
+        <p id="resultCount"></p>
+      </div>
+      <div id="catalog" class="catalog"></div>
+    </section>
+  </div>
+
+  <dialog id="detailModal" class="modal">
+    <article id="modalContent" class="modal-content"></article>
+  </dialog>
+
+  <dialog id="importModal" class="modal">
+    <article class="modal-content import-content">
+      <div class="modal-top">
+        <h3>Импорт из WineStyle (опционально)</h3>
+        <button class="icon-btn" data-close-import>&times;</button>
+      </div>
+
+      <p class="hint">
+        Безопасный вариант: используйте внешний endpoint, который обращается к WineStyle на сервере.
+        Клиент не скрапит сайт напрямую.
+      </p>
+
+      <label>
+        <span>Название пива или URL WineStyle</span>
+        <input id="importQuery" type="text" placeholder="Напр. Gulden Draak или https://www.wine-style.ru/..." />
+      </label>
+
+      <label>
+        <span>URL внешнего endpoint (необязательно)</span>
+        <input id="endpointInput" type="url" placeholder="https://your-domain/api/winestyle-beer" />
+      </label>
+
+      <div class="actions">
+        <button id="runImport" class="btn btn-primary">Импортировать</button>
+        <button id="manualToggle" class="btn">Заполнить вручную</button>
+      </div>
+
+      <div id="importResult" class="import-result"></div>
+
+      <form id="manualForm" class="manual-form hidden">
+        <h4>Ручное заполнение</h4>
+        <div class="grid-2">
+          <label><span>Название</span><input name="name" required /></label>
+          <label><span>Категория</span><input name="category" /></label>
+          <label><span>Стиль</span><input name="style" /></label>
+          <label><span>Градусы</span><input name="abv" type="number" step="0.1" /></label>
+          <label><span>Производитель</span><input name="producer" /></label>
+          <label><span>Страна</span><input name="country" /></label>
+          <label><span>OG</span><input name="og" type="number" step="0.001" /></label>
+          <label><span>IBU</span><input name="ibu" type="number" /></label>
+          <label><span>Оценка (1–10)</span><input name="rating" type="number" min="1" max="10" step="0.1" /></label>
+          <label>
+            <span>Еще буду брать</span>
+            <select name="rebuy"><option value="Да">Да</option><option value="Нет">Нет</option></select>
+          </label>
+        </div>
+        <label><span>Впечатление</span><textarea name="impression" rows="3"></textarea></label>
+        <label><span>Описание</span><textarea name="description" rows="3"></textarea></label>
+        <label><span>URL изображения</span><input name="image" type="url" /></label>
+        <label><span>Источник</span><input name="sourceUrl" type="url" /></label>
+        <button class="btn btn-primary" type="submit">Добавить в каталог</button>
+      </form>
+    </article>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
